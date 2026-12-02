@@ -2,9 +2,12 @@
 
 A [Claude Code](https://claude.com/claude-code) workspace for planning your days and taking session notes at AWS re:Invent 2026 (Las Vegas, Nov 30 – Dec 4, 2026), driven by the AWS Events MCP server. There is no application code: just an MCP config, two Claude Code skills with their helper scripts, and the folders for the schedules and notes they produce.
 
+At the conference, the one thing to remember: **start a message with `note:` to take notes** on the session you're in ([examples](#taking-notes-just-type-note)).
+
 ## Contents
 
 - [Getting started](#getting-started)
+- [Taking notes: just type `note:`](#taking-notes-just-type-note)
 - [Local data (`user-context/`)](#local-data-user-context)
 - [Skills](#skills)
 - [Git](#git)
@@ -22,6 +25,21 @@ A [Claude Code](https://claude.com/claude-code) workspace for planning your days
 
    Claude Code asks a few short questions for anything that material and your schedule don't cover, such as your role and tech stack. Review both files afterwards and correct anything it got wrong.
 
+## Taking notes: just type `note:`
+
+During a session, start any message to Claude Code with **`note:`** and write what you heard, as roughly as you like. Claude Code works out which session you're in from today's plan (run `/plan-day` first), files the note under the right heading, tidies the wording and adds a line of context. Nothing else to type, no session code needed.
+
+| You type | It goes to |
+|---|---|
+| `note: dsql uses optimistic concurrency, retries are on the client` | Notes |
+| `note: takeaway: cell-based routing is the default answer for blast radius` | Key takeaways |
+| `note: question for the speaker: does this work cross-region?` | Questions to follow up |
+| `note: action: try this on our staging cluster next sprint` | Action items |
+| `note: https://github.com/aws-samples/…` | Links and resources |
+| `note: add to COM404-R: slides are up on the session page` | Another session (name it by code or title) |
+
+Between sessions, a `note:` goes to the one that just ended. You can also tell it a session was attended, missed or skipped. Each note is saved to `session-notes/` and committed straight away (see [Git](#git) for when it's pushed). `/session-note` does the same thing if you prefer slash commands.
+
 ## Local data (`user-context/`)
 
 Everything personal lives in `user-context/`. The folder is committed empty; its contents are git-ignored and never leave your machine. `CLAUDE.md` tells Claude Code to keep personal details there and out of tracked files.
@@ -32,15 +50,17 @@ Run these from Claude Code in the repo root.
 
 - **`/plan-day [YYYY-MM-DD] [constraints]`** picks the day's sessions from your reservations, favorites and the full catalog, allows for queue and travel time between venues, and writes `session-schedule/<date>.md`.
 
-- **`/session-note <text> [session]`** adds a note, takeaway, question, action item or link to the session you're in right now, or to another session if you name one. It can also mark a session attended, missed or skipped. Starting a message with `note:` does the same.
+- **`/session-note <text> [session]`**, or simply **`note: <text>`**, adds a note, takeaway, question, action item or link to the session you're in right now, or to another session if you name one. It can also mark a session attended, missed or skipped. See [Taking notes](#taking-notes-just-type-note) for examples.
 
-  Each note is committed straight away but pushed only if your repo is private; otherwise Claude Code keeps it local and tells you. Notes use the generic wording from the "Internal names" glossary in `user-context/about-me.md` instead of your employer's or internal names.
+  Notes use the generic wording from the "Internal names" glossary in `user-context/about-me.md` instead of your employer's or internal names.
 
 The AWS Events tools that reserve or cancel seats, change favorites or edit personal time change your real schedule, so Claude Code asks before calling them.
 
 ## Git
 
 Commits go straight to `main`; there are no feature branches.
+
+Notes are committed as you take them but pushed only if your repo is private. On a public repo they stay on your machine and Claude Code tells you; if it can't tell (a non-GitHub host, or no connection), it asks before pushing.
 
 ## Layout
 
