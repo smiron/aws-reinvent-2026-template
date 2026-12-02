@@ -21,7 +21,7 @@ If either file is missing (for example on a fresh clone), or I ask you to prepar
    - **Role and team:** my title, team and what we're responsible for.
    - **Background:** a few lines on my experience and past roles.
    - **Tech:** the languages, platforms and AWS services I work with.
-   - **Internal names:** a glossary of team, system and project names I use in notes, as `- NAME: what it is`. Start it empty unless I give you some.
+   - **Internal names:** a glossary of my employer's name and the team, system and project names I use in notes, as `- NAME: what it is → generic wording for tracked files`. Start it empty unless I give you some.
 4. **Write `user-context/reinvent-preferences.md`** under the heading "My re:Invent preferences":
    - **Topics:** themes ranked by interest, derived from the topics, services and abstracts of my reserved and favorited sessions (`user-context/aws-events/my_reinvent2026_sessions.json`) and my answers.
    - **Levels and formats:** the levels and session types I pick and any I avoid.
@@ -37,13 +37,15 @@ If either file is missing (for example on a fresh clone), or I ask you to prepar
 
 ## Session notes (`session-notes/`)
 
-**`note: <message>` shortcut:** whenever my message starts with `note:`, treat it as `/session-notes <message>` against the *current* session (`notes.py now`: the session in progress, or the one that just ended if I'm between sessions). Do it straight away without asking, pick the section from my wording, commit and push the notes file, and reply with one line naming the file, section and commit. If I name a different session in the message, use that one instead.
+**`note: <message>` shortcut:** whenever my message starts with `note:`, treat it as `/session-notes <message>` against the *current* session (`notes.py now`: the session in progress, or the one that just ended if I'm between sessions). Do it straight away without asking, pick the section from my wording, commit the notes file, push it only if `notes.py remote` says the remote is private, and reply with one line naming the file, section, commit and whether it was pushed. If I name a different session in the message, use that one instead.
 
 One markdown file per session I attend or plan to attend: `session-notes/<YYYY-MM-DD>_<HHMM>_<ABBR>.md`. Each has front matter (sessionId, title, time, venue, speakers, `status: planned|attended|missed|skipped`), the abstract, and the sections Key takeaways, Notes, Questions to follow up, Action items, and Links and resources. Edit them with `.claude/skills/session-notes/notes.py`.
 
 ## Git
 
 Never create feature branches. Commit directly to `main`.
+
+Before any push that includes session notes or schedules, run `python3 -I .claude/skills/session-notes/notes.py remote`. Push only if it prints `private`; otherwise keep the commit local and tell me, unless I've said in this conversation to push anyway.
 
 ## AWS Events MCP
 
@@ -79,4 +81,4 @@ Run Python that reads `user-context/aws-events/` files with `python3 -I`.
 
 Personal data stays in the git-ignored `user-context/`: `about-me.md`, `reinvent-preferences.md`, and the AWS Events data (`schedule_raw.json` and `my_reinvent2026_*` describe my personal schedule). Keep it there; don't copy personal details into tracked files.
 
-Session notes and schedules are tracked and pushed. Keep my employer's name, internal system names and confidential details about how we work out of them; use generic wording, and keep anything more specific in `user-context/`.
+Session notes and schedules are tracked and may be pushed. Keep my employer's name, internal team, system and project names and confidential details about how we work out of them: use the generic wording from the "Internal names" glossary, and keep anything more specific in `user-context/`.

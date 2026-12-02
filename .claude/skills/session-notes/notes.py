@@ -9,10 +9,12 @@
                                       SECTION: notes|takeaways|actions|questions|links
   notes.py status ABBR STATUS         set status: planned|attended|missed|skipped
   notes.py list                       list note files with status and bullet counts
+  notes.py remote                     is the push target private? prints private|public|unknown and the URL;
+                                      exit 0 only for private (check before every push)
 
 Run from anywhere with python3 -I; paths resolve against the repo root.
 """
-import datetime, glob, json, os, re, sys
+import datetime, glob, json, os, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 NOTES = os.path.join(ROOT, "session-notes")
@@ -172,6 +174,46 @@ def cmd_list():
         print(f'{os.path.basename(p):45} {st.group(1) if st else "?":9} {n} entries')
 
 
+def push_url():
+    """URL that `git push` sends to: the current branch's upstream remote, else origin."""
+    def git(*args):
+        r = subprocess.run(["git", "-C", ROOT, *args], capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    branch = git("symbolic-ref", "--short", "HEAD")
+    remote = (branch and git("config", f"branch.{branch}.pushRemote")) or git("config", "remote.pushDefault") \
+        or (branch and git("config", f"branch.{branch}.remote")) or "origin"
+    return git("remote", "get-url", "--push", remote)
+
+
+def github_repo(url):
+    """owner/repo for a github.com URL in https, ssh:// or scp-like form, else None."""
+    m = re.match(r"^(?:https?://(?:[^@/]+@)?|ssh://(?:[^@/]+@)?|[^@/:]+@)github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?/?$", url)
+    return f"{m.group(1)}/{m.group(2)}" if m else None
+
+
+def visibility(url):
+    """'public' if the repo can be read anonymously, 'private' if not, 'unknown' if we can't tell."""
+    repo = github_repo(url)
+    if not repo:
+        return "unknown"  # only GitHub is checked; anything else needs a human answer
+    req = urllib.request.Request(f"https://api.github.com/repos/{urllib.parse.quote(repo)}",
+                                 headers={"Accept": "application/vnd.github+json", "User-Agent": "notes.py"})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:  # no token: only public repos answer
+            return "private" if json.load(r).get("private") else "public"
+    except urllib.error.HTTPError as e:
+        return "private" if e.code == 404 else "unknown"  # 404 to anonymous callers = private (or gone)
+    except (urllib.error.URLError, OSError, ValueError):
+        return "unknown"
+
+
+def cmd_remote():
+    url = push_url()
+    v = visibility(url) if url else "unknown"
+    print(v, url or "(no push remote)")
+    sys.exit(0 if v == "private" else 1)
+
+
 def main():
     a = sys.argv[1:]
     if not a:
@@ -191,6 +233,8 @@ def main():
         cmd_status(a[1], a[2])
     elif c == "list":
         cmd_list()
+    elif c == "remote":
+        cmd_remote()
     else:
         sys.exit(__doc__)
 
