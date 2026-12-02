@@ -30,25 +30,11 @@ Everything personal lives in `user-context/`. The folder is committed empty; its
 
 Run these from Claude Code in the repo root.
 
-- **`/plan-day [YYYY-MM-DD] [constraints]`** picks the day's sessions from your reservations, favorites and the full catalog, allows for queue and travel time between venues, and writes `session-schedule/<date>.md`. Check a plan's session IDs with:
+- **`/plan-day [YYYY-MM-DD] [constraints]`** picks the day's sessions from your reservations, favorites and the full catalog, allows for queue and travel time between venues, and writes `session-schedule/<date>.md`.
 
-  ```sh
-  python3 -I .claude/skills/plan-day/plan_day.py --date 2026-12-02 --verify session-schedule/2026-12-02.md
-  ```
+- **`/session-notes [session] <text>`** adds a note, takeaway, question, action item or link to a session's notes file, or marks it attended, missed or skipped. Start a message with `note:` to add to the session happening now.
 
-- **`/session-notes [session] <text>`** adds a note, takeaway, question, action item or link to a session's notes file, or marks it attended, missed or skipped. A message starting with `note:` does the same for the session happening now. To see which session that is:
-
-  ```sh
-  python3 -I .claude/skills/session-notes/notes.py now
-  ```
-
-  The skill commits each note straight away, but pushes only when the remote is private. It checks with:
-
-  ```sh
-  python3 -I .claude/skills/session-notes/notes.py remote   # private | public | unknown
-  ```
-
-  On a public remote the commits stay local. For non-GitHub hosts, or when the check can't reach GitHub, the result is `unknown` and Claude Code asks you before pushing. Notes also swap your employer's name and internal team, system or project names for the generic wording in the "Internal names" glossary in `user-context/about-me.md`.
+  Each note is committed straight away but pushed only if your repo is private; otherwise Claude Code keeps it local and tells you. Notes use the generic wording from the "Internal names" glossary in `user-context/about-me.md` instead of your employer's or internal names.
 
 The AWS Events tools that reserve or cancel seats, change favorites or edit personal time change your real schedule, so Claude Code asks before calling them.
 
