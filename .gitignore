@@ -1,0 +1,5 @@
+user-context/*
+!user-context/.gitkeep
+!user-context/other/
+user-context/other/*
+!user-context/other/.gitkeep

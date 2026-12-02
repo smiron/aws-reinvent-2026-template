@@ -1,0 +1,65 @@
+---
+name: session-notes
+description: Add notes to my per-session re:Invent notes files in session-notes/ (one markdown file per session). Use when I want to jot something down about a session — a note, takeaway, question, action item or link — or mark a session attended, missed or skipped, e.g. "note: …", "add to COM404-R: …", "takeaway from this session: …".
+argument-hint: "[session] <note text>"
+---
+
+# Session notes
+
+Each session has one file: `session-notes/<YYYY-MM-DD>_<HHMM>_<ABBR>.md`, for example `session-notes/2026-12-02_1330_COM404-R.md`. It contains front matter (session ID, title, time, venue, speakers and status), the abstract, and these sections:
+
+| Section | Key | Use for |
+|---|---|---|
+| Key takeaways | `takeaways` | The few things worth remembering |
+| Notes | `notes` | Running notes during the session (default) |
+| Questions to follow up | `questions` | Open questions for the speakers, AWS or my team |
+| Action items | `actions` | Things I or my team should do |
+| Links and resources | `links` | URLs, repos, docs, slides |
+
+All edits go through `python3 -I .claude/skills/session-notes/notes.py`, run from the repo root. Don't hand-edit sections unless I ask you to restructure a file.
+
+## Adding a note (`$ARGUMENTS`)
+
+1. **Work out which session.**
+   - If `$ARGUMENTS` names a session code (for example `COM404-R`), use it.
+   - If it names a title or topic, run `notes.py find <words>` and pick the run on the right date. If several runs could fit, ask.
+   - If no session is named, run `notes.py now`. It reads today's plan in `session-schedule/` and prints the current, previous and next sessions. Use the current one; between sessions, use the previous one. Say which session you picked in your reply.
+2. **Pick the section** from my wording:
+   - "takeaway", "key point" or "lesson" → `takeaways`
+   - "todo", "action", "follow up with the team" or "we should…" → `actions`
+   - "question", "ask…" or "?" aimed at someone → `questions`
+   - a URL or "link" → `links`
+   - anything else → `notes`
+
+   If one message covers several sections, split it into several `add` calls.
+3. **Write my note, then add a little context.**
+   - **First line: rewrite my note in a professional register**, as it would read in a trip report shared with my team and management:
+     - Concise and neutral; no slang, filler or exclamations. Use complete sentences or a crisp fragment, and the right terms and capitalization for AWS services and tools.
+     - Keep every fact, judgment and intent I expressed, at the same strength: "really good" becomes "Strong session", not "outstanding". Don't add claims, numbers, recommendations or certainty I didn't express, and keep hedges like "seems" or "might".
+     - Put the point first: what was learned, why it matters, and what it applies to.
+     - Keep my internal names (team, system or project names from work) exactly as written.
+   - **Context:** add one or two nested sub-bullets that help when I re-read the note months later. Look up the tools, services, features, projects and acronyms I mention:
+     - Start with the session's abstract in the note file and the catalog (`notes.py find`).
+     - If that isn't enough, check the official docs or the project's GitHub README (with WebSearch, or the web-fetch agent).
+     - Say what the thing is, what it does, and how it's used or where to get it, in a sentence or two with a link if there is one.
+   - **Keep the context factual and short.** Nothing you're unsure of, no opinions, and no padding when the note is already self-explanatory.
+   - **Don't guess at my own internal names** (systems, teams or projects at work). Leave them as written. If one is unclear, ask what it is once in your reply; once I've explained it, record it under "Internal names" in `user-context/about-me.md` (git-ignored).
+   - **Format**, sent as one stdin payload so the context lines nest under the note:
+     ```
+     <my note, rewritten professionally>
+     - _Context:_ <what X is, one or two sentences> ([link](https://…))
+     ```
+4. **Add the note** by piping the text through stdin, so quotes and backticks are safe:
+   ```
+   printf '%s' "<text>" | python3 -I .claude/skills/session-notes/notes.py add <ABBR> <section> -
+   ```
+   The script creates the file if it doesn't exist and stamps each bullet with the Las Vegas time.
+5. **Update the status when I say so:** `notes.py status <ABBR> attended|missed|skipped|planned`. If I add notes to a session still marked `planned` after it started, set it to `attended`.
+6. **Always commit and push, without asking.** Stage only the notes files you changed (`git add session-notes/<file>.md`; never `git add -A`), commit on `main` with a message like `Notes: <ABBR> <section>` (for example `Notes: TNC340-R takeaways`) plus the attribution trailer, and run `git push`. If the push fails, say so in your reply and leave the commit local. Don't retry with force.
+7. **Reply in one line:** which file and section the note went to, and the commit hash.
+
+## Other commands
+
+- `notes.py list`: every note file with its status and number of entries.
+- `notes.py init <ABBR> …`: create files for new sessions, for example after `/plan-day` adds sessions. Existing files are left untouched.
+- **"Summarise my notes for X" or "what were my action items":** read the files and answer. Don't modify them.
