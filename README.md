@@ -2,6 +2,14 @@
 
 A [Claude Code](https://claude.com/claude-code) workspace for planning your days and taking session notes at AWS re:Invent 2026 (Las Vegas, Nov 30 – Dec 4, 2026), driven by the AWS Events MCP server. There is no application code: just an MCP config, two Claude Code skills with their helper scripts, and the folders for the schedules and notes they produce.
 
+## Contents
+
+- [Getting started](#getting-started)
+- [Local data (`user-context/`)](#local-data-user-context)
+- [Skills](#skills)
+- [Git](#git)
+- [Layout](#layout)
+
 ## Getting started
 
 1. Create your own copy of this repo. Keep it **private** if your schedules and notes will go in it: they show where you are during the conference and what you work on.
