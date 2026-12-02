@@ -1,10 +1,10 @@
 ---
-name: session-notes
-description: Add notes to my per-session re:Invent notes files in session-notes/ (one markdown file per session). Use when I want to jot something down about a session — a note, takeaway, question, action item or link — or mark a session attended, missed or skipped, e.g. "note: …", "add to COM404-R: …", "takeaway from this session: …".
-argument-hint: "[session] <note text>"
+name: session-note
+description: Add a note to the re:Invent session I'm in right now (or another session I name) in session-notes/, one markdown file per session. Use when I want to jot something down about a session — a note, takeaway, question, action item or link — or mark a session attended, missed or skipped, e.g. "note: …", "add to COM404-R: …", "takeaway from this session: …".
+argument-hint: "<note text> [session, defaults to the current one]"
 ---
 
-# Session notes
+# Session note
 
 Each session has one file: `session-notes/<YYYY-MM-DD>_<HHMM>_<ABBR>.md`, for example `session-notes/2026-12-02_1330_COM404-R.md`. It contains front matter (session ID, title, time, venue, speakers and status), the abstract, and these sections:
 
@@ -16,14 +16,14 @@ Each session has one file: `session-notes/<YYYY-MM-DD>_<HHMM>_<ABBR>.md`, for ex
 | Action items | `actions` | Things I or my team should do |
 | Links and resources | `links` | URLs, repos, docs, slides |
 
-All edits go through `python3 -I .claude/skills/session-notes/notes.py`, run from the repo root. Don't hand-edit sections unless I ask you to restructure a file.
+All edits go through `python3 -I .claude/skills/session-note/notes.py`, run from the repo root. Don't hand-edit sections unless I ask you to restructure a file.
 
 ## Adding a note (`$ARGUMENTS`)
 
-1. **Work out which session.**
-   - If `$ARGUMENTS` names a session code (for example `COM404-R`), use it.
-   - If it names a title or topic, run `notes.py find <words>` and pick the run on the right date. If several runs could fit, ask.
-   - If no session is named, run `notes.py now`. It reads today's plan in `session-schedule/` and prints the current, previous and next sessions. Use the current one; between sessions, use the previous one. Say which session you picked in your reply.
+1. **Work out which session. Default to the current one.**
+   - Run `notes.py now`. It reads today's plan in `session-schedule/` and prints the current, previous and next sessions. Use the current one; between sessions, use the previous one. Say which session you picked in your reply.
+   - Use a different session only if `$ARGUMENTS` clearly points at one: a session code (for example `COM404-R`), or a session title introduced as the target ("add to the Aurora DSQL talk: …"). For a title, run `notes.py find <words>` and pick the run on the right date; if several could fit, ask. Topics or services mentioned inside the note itself don't change the session.
+   - If there's no plan for today, or nothing is current or just finished, ask which session the note is for.
 2. **Pick the section** from my wording:
    - "takeaway", "key point" or "lesson" → `takeaways`
    - "todo", "action", "follow up with the team" or "we should…" → `actions`
@@ -51,11 +51,11 @@ All edits go through `python3 -I .claude/skills/session-notes/notes.py`, run fro
      ```
 4. **Add the note** by piping the text through stdin, so quotes and backticks are safe:
    ```
-   printf '%s' "<text>" | python3 -I .claude/skills/session-notes/notes.py add <ABBR> <section> -
+   printf '%s' "<text>" | python3 -I .claude/skills/session-note/notes.py add <ABBR> <section> -
    ```
    The script creates the file if it doesn't exist and stamps each bullet with the Las Vegas time.
 5. **Update the status when I say so:** `notes.py status <ABBR> attended|missed|skipped|planned`. If I add notes to a session still marked `planned` after it started, set it to `attended`.
-6. **Always commit, without asking; push only to a private repo.** Stage only the notes files you changed (`git add session-notes/<file>.md`; never `git add -A`) and commit on `main` with a message like `Notes: <ABBR> <section>` (for example `Notes: TNC340-R takeaways`) plus the attribution trailer. Then run `python3 -I .claude/skills/session-notes/notes.py remote`:
+6. **Always commit, without asking; push only to a private repo.** Stage only the notes files you changed (`git add session-notes/<file>.md`; never `git add -A`) and commit on `main` with a message like `Notes: <ABBR> <section>` (for example `Notes: TNC340-R takeaways`) plus the attribution trailer. Then run `python3 -I .claude/skills/session-note/notes.py remote`:
    - `private` (exit 0): run `git push`. If the push fails, say so and leave the commit local. Don't retry with force.
    - `public`: **don't push.** Leave the commit local and say in your reply that the remote is public, so notes stay on this machine until I make it private.
    - `unknown` (not GitHub, offline, or rate-limited): don't push; leave the commit local and ask whether the remote is private.

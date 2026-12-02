@@ -32,7 +32,7 @@ Run these from Claude Code in the repo root.
 
 - **`/plan-day [YYYY-MM-DD] [constraints]`** picks the day's sessions from your reservations, favorites and the full catalog, allows for queue and travel time between venues, and writes `session-schedule/<date>.md`.
 
-- **`/session-notes [session] <text>`** adds a note, takeaway, question, action item or link to a session's notes file, or marks it attended, missed or skipped. Start a message with `note:` to add to the session happening now.
+- **`/session-note <text> [session]`** adds a note, takeaway, question, action item or link to the session you're in right now, or to another session if you name one. It can also mark a session attended, missed or skipped. Starting a message with `note:` does the same.
 
   Each note is committed straight away but pushed only if your repo is private; otherwise Claude Code keeps it local and tells you. Notes use the generic wording from the "Internal names" glossary in `user-context/about-me.md` instead of your employer's or internal names.
 
@@ -49,7 +49,7 @@ Commits go straight to `main`; there are no feature branches.
 | `CLAUDE.md` | Instructions for Claude Code: how to use the AWS Events API, refresh the data and keep personal data local |
 | `.mcp.json` | The `awsevents` MCP server (`https://api.awsevents.com/mcp`, OAuth on callback port 8484) |
 | `.claude/skills/plan-day/` | `/plan-day` skill and `plan_day.py`, the day planner |
-| `.claude/skills/session-notes/` | `/session-notes` skill and `notes.py`, the notes editor |
+| `.claude/skills/session-note/` | `/session-note` skill and `notes.py`, the notes editor |
 | `session-schedule/` | One schedule per day: `session-schedule/<YYYY-MM-DD>.md` |
 | `session-notes/` | One notes file per session: `session-notes/<YYYY-MM-DD>_<HHMM>_<ABBR>.md` |
 | `resources/` | Slide photos and other images referenced from the notes |

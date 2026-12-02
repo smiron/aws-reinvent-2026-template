@@ -33,19 +33,19 @@ If either file is missing (for example on a fresh clone), or I ask you to prepar
 ## Skills
 
 - `/plan-day [YYYY-MM-DD]` (`.claude/skills/plan-day/`) builds a day's schedule into `session-schedule/<date>.md`, allowing for queue and travel time. Its planner script, `plan_day.py`, also checks a plan's session IDs with `--verify`.
-- `/session-notes [session] <text>` (`.claude/skills/session-notes/`) adds a timestamped note, takeaway, question, action item or link to the session's notes file. Without a session named, it uses the session happening now according to today's plan.
+- `/session-note <text> [session]` (`.claude/skills/session-note/`) adds a timestamped note, takeaway, question, action item or link to the notes file of the session happening now according to today's plan, or of another session if I name one.
 
 ## Session notes (`session-notes/`)
 
-**`note: <message>` shortcut:** whenever my message starts with `note:`, treat it as `/session-notes <message>` against the *current* session (`notes.py now`: the session in progress, or the one that just ended if I'm between sessions). Do it straight away without asking, pick the section from my wording, commit the notes file, push it only if `notes.py remote` says the remote is private, and reply with one line naming the file, section, commit and whether it was pushed. If I name a different session in the message, use that one instead.
+**`note: <message>` shortcut:** whenever my message starts with `note:`, treat it as `/session-note <message>`, which uses the *current* session (`notes.py now`: the session in progress, or the one that just ended if I'm between sessions). Do it straight away without asking, pick the section from my wording, commit the notes file, push it only if `notes.py remote` says the remote is private, and reply with one line naming the file, section, commit and whether it was pushed. If I name a different session in the message, use that one instead.
 
-One markdown file per session I attend or plan to attend: `session-notes/<YYYY-MM-DD>_<HHMM>_<ABBR>.md`. Each has front matter (sessionId, title, time, venue, speakers, `status: planned|attended|missed|skipped`), the abstract, and the sections Key takeaways, Notes, Questions to follow up, Action items, and Links and resources. Edit them with `.claude/skills/session-notes/notes.py`.
+One markdown file per session I attend or plan to attend: `session-notes/<YYYY-MM-DD>_<HHMM>_<ABBR>.md`. Each has front matter (sessionId, title, time, venue, speakers, `status: planned|attended|missed|skipped`), the abstract, and the sections Key takeaways, Notes, Questions to follow up, Action items, and Links and resources. Edit them with `.claude/skills/session-note/notes.py`.
 
 ## Git
 
 Never create feature branches. Commit directly to `main`.
 
-Before any push that includes session notes or schedules, run `python3 -I .claude/skills/session-notes/notes.py remote`. Push only if it prints `private`; otherwise keep the commit local and tell me, unless I've said in this conversation to push anyway.
+Before any push that includes session notes or schedules, run `python3 -I .claude/skills/session-note/notes.py remote`. Push only if it prints `private`; otherwise keep the commit local and tell me, unless I've said in this conversation to push anyway.
 
 ## AWS Events MCP
 

@@ -42,7 +42,7 @@ Read `CLAUDE.md` first, then `user-context/about-me.md` and `user-context/reinve
    - "Watch out" (tight changes), "Dropped" (what was left out and why) and "Backups if a walk-up line is full"
    - a "Session IDs" table: `| ABBR | \`sessionId\` |`, one row per session mentioned
 6. **Verify the IDs.** Run `python3 -I .claude/skills/plan-day/plan_day.py --verify session-schedule/YYYY-MM-DD.md` and fix any `BAD` row before reporting back.
-7. **Create note files** for the scheduled sessions: `python3 -I .claude/skills/session-notes/notes.py init <ABBR> …`. Existing files are left untouched.
+7. **Create note files** for the scheduled sessions: `python3 -I .claude/skills/session-note/notes.py init <ABBR> …`. Existing files are left untouched.
 8. **Report back briefly.** Give the schedule highlights, the tight changes, any reservation that should be cancelled, and any planned session with open seats that I could reserve. Ask before acting on either. Don't commit unless I ask; when I do, commit straight to `main`.
 
 ## Keeping the planner in sync
